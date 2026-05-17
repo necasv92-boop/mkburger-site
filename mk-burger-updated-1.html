@@ -1,0 +1,2394 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MK Burger — Jagodina</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0704;
+  --bg2: #110d08;
+  --bg3: #1a1208;
+  --surface: rgba(255,255,255,0.03);
+  --surface2: rgba(255,255,255,0.06);
+  --gold: #c8902a;
+  --gold2: #e8b84b;
+  --gold3: #f5d080;
+  --cream: #f5ede0;
+  --text: #f0e8d8;
+  --text2: #a89070;
+  --text3: #6a5040;
+  --border: rgba(200,144,42,0.15);
+  --border2: rgba(255,255,255,0.06);
+  --red: #c03010;
+  --glow: rgba(200,144,42,0.2);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+.nav-actions{display:flex;align-items:center;gap:10px;}
+
+.nav-wolt-btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold2)) !important;
+  color:var(--bg) !important;
+  border-color:transparent !important;
+}
+.nav-wolt-btn::before{background:linear-gradient(135deg,var(--gold2),var(--gold3)) !important;}
+.nav-wolt-btn:hover{color:var(--bg) !important;}
+
+/* ── FLOATING WOLT BUTTON ── */
+.wolt-float{
+  position:fixed;
+  bottom:32px;right:32px;
+  z-index:9000;
+  display:flex;align-items:center;gap:10px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);
+  font-family:'Inter',sans-serif;
+  font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:14px 24px;
+  text-decoration:none;
+  box-shadow:0 8px 32px rgba(200,144,42,0.4), 0 2px 8px rgba(0,0,0,0.4);
+  transition:transform 0.3s,box-shadow 0.3s,opacity 0.4s;
+  cursor:none;
+  opacity:0;
+  transform:translateY(12px);
+  pointer-events:none;
+}
+.wolt-float.visible{
+  opacity:1;
+  transform:translateY(0);
+  pointer-events:auto;
+}
+.wolt-float::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  opacity:0;transition:opacity 0.3s;
+}
+.wolt-float:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(200,144,42,0.5),0 4px 12px rgba(0,0,0,0.4);}
+.wolt-float:hover::before{opacity:1;}
+.wolt-float-icon{position:relative;z-index:1;font-size:1rem;line-height:1;}
+.wolt-float-text{position:relative;z-index:1;}
+.wolt-float-pulse{
+  position:absolute;
+  top:-4px;right:-4px;
+  width:10px;height:10px;
+  background:var(--gold3);
+  border-radius:50%;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1;}
+  50%{transform:scale(1.5);opacity:0.5;}
+}
+
+/* Desktop & tablet: hide floating button, show nav buttons */
+@media(min-width:769px){
+  .wolt-float{display:none !important;}
+  nav .nav-actions{display:flex;}
+}
+
+/* Portrait mobile only: show floating button, hide nav buttons */
+@media(max-width:768px) and (orientation:portrait){
+  .nav-actions{gap:6px;}
+  nav .nav-btn{display:none;}
+  nav .nav-wolt-btn{display:none;}
+  .wolt-float{
+    display:flex;
+    bottom:24px;right:16px;
+    padding:12px 18px;
+    font-size:0.68rem;
+  }
+}
+
+/* Landscape mobile: hide ALL floating/fixed elements to prevent overlap */
+@media(max-width:900px) and (orientation:landscape){
+  .wolt-float{display:none !important;}
+  nav .nav-btn{display:none;}
+  nav .nav-wolt-btn{display:none;}
+  nav .nav-actions{display:none;}
+  .hamburger{display:flex;}
+}
+
+/* ── CUSTOM CURSOR ── */
+#cursor{
+  position:fixed;
+  width:12px;height:12px;
+  background:var(--gold);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.3s,height 0.3s,opacity 0.3s;
+  mix-blend-mode:normal;
+}
+#cursor-ring{
+  position:fixed;
+  width:36px;height:36px;
+  border:1px solid rgba(200,144,42,0.5);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.12s ease,width 0.3s,height 0.3s,opacity 0.3s;
+}
+body:has(a:hover) #cursor,
+body:has(button:hover) #cursor{width:20px;height:20px;}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring{width:56px;height:56px;border-color:rgba(200,144,42,0.3);}
+
+/* ── LOADER ── */
+#loader{
+  position:fixed;inset:0;
+  background:var(--bg);
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:24px;
+  transition:opacity 0.8s ease, visibility 0.8s;
+}
+#loader.done{opacity:0;visibility:hidden;}
+
+.loader-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.8rem;
+  font-weight:300;
+  letter-spacing:8px;
+  color:var(--text);
+  opacity:0;
+  animation:fadeUp 0.8s 0.3s ease forwards;
+}
+.loader-logo span{color:var(--gold);}
+
+.loader-bar-wrap{
+  width:160px;height:1px;
+  background:rgba(255,255,255,0.08);
+  overflow:hidden;
+}
+.loader-bar{
+  height:100%;
+  background:linear-gradient(90deg,var(--gold),var(--gold2));
+  width:0;
+  animation:loadBar 1.8s 0.5s ease forwards;
+}
+
+@keyframes loadBar{to{width:100%;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* ── NAV ── */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:1000;
+  padding:0 6%;
+  height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background 0.4s,backdrop-filter 0.4s,border-color 0.4s;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{
+  background:rgba(10,7,4,0.92);
+  backdrop-filter:blur(20px);
+  border-color:var(--border);
+}
+/* Compact nav in landscape mobile */
+@media(max-height:500px) and (orientation:landscape){
+  nav{height:52px;padding:0 4%;}
+}
+
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.6rem;
+  font-weight:600;
+  letter-spacing:2px;
+  color:var(--text);
+  text-decoration:none;
+  display:flex;align-items:center;gap:4px;
+}
+.nav-logo span{color:var(--gold);}
+
+.nav-links{
+  display:flex;align-items:center;gap:36px;list-style:none;
+}
+.nav-links a{
+  font-size:0.78rem;
+  font-weight:500;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--text2);
+  text-decoration:none;
+  transition:color 0.3s;
+  position:relative;
+  padding-bottom:2px;
+}
+.nav-links a::after{
+  content:'';
+  position:absolute;bottom:0;left:0;
+  width:0;height:1px;
+  background:var(--gold);
+  transition:width 0.3s;
+}
+.nav-links a.active,
+.nav-links a:hover{color:var(--gold);}
+.nav-links a.active::after,
+.nav-links a:hover::after{width:100%;}
+
+.nav-btn{
+  background:transparent;
+  border:1px solid var(--border);
+  color:var(--gold);
+  font-family:'Inter',sans-serif;
+  font-size:0.76rem;
+  font-weight:600;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  padding:10px 24px;
+  cursor:none;
+  text-decoration:none;
+  transition:all 0.3s;
+  position:relative;
+  overflow:hidden;
+}
+.nav-btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--gold);
+  transform:translateX(-101%);
+  transition:transform 0.3s ease;
+  z-index:0;
+}
+.nav-btn:hover::before{transform:none;}
+.nav-btn:hover{color:var(--bg);}
+.nav-btn span{position:relative;z-index:1;}
+
+.hamburger{
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  cursor:pointer; /* finger cursor on mobile */
+  padding:8px;
+  background:none;
+  border:none;
+  -webkit-tap-highlight-color:transparent;
+  z-index:1100; /* always above menu overlay */
+  position:relative;
+}
+.hamburger span{
+  display:block;
+  width:22px;
+  height:1.5px;
+  background:var(--text2);
+  border-radius:2px;
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),
+             opacity 0.25s ease,
+             background 0.3s ease;
+  transform-origin:center;
+}
+/* Animated X state */
+.hamburger.is-open span:nth-child(1){
+  transform:translateY(6.5px) rotate(45deg);
+  background:var(--gold);
+}
+.hamburger.is-open span:nth-child(2){
+  opacity:0;
+  transform:scaleX(0);
+}
+.hamburger.is-open span:nth-child(3){
+  transform:translateY(-6.5px) rotate(-45deg);
+  background:var(--gold);
+}
+
+/* ── MOBILE MENU ── */
+.mobile-menu{
+  position:fixed;
+  top:72px;left:0;right:0;
+  background:rgba(10,7,4,0.97);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:40px 6%;
+  display:flex;        /* always flex – visibility toggled via transform/opacity */
+  flex-direction:column;
+  gap:28px;
+  border-bottom:1px solid var(--border);
+  z-index:1050;        /* above page content, below hamburger button */
+  max-height:calc(100vh - 72px);
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  /* Hidden state – slide up + fade out */
+  transform:translateY(-12px);
+  opacity:0;
+  pointer-events:none;
+  visibility:hidden;
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),
+             opacity 0.3s ease,
+             visibility 0s linear 0.35s;
+}
+/* Open state – slide in + fade in */
+.mobile-menu.open{
+  transform:translateY(0);
+  opacity:1;
+  pointer-events:auto;
+  visibility:visible;
+  transition:transform 0.35s cubic-bezier(0.4,0,0.2,1),
+             opacity 0.3s ease,
+             visibility 0s linear 0s;
+}
+/* Landscape: compact mobile menu */
+@media(max-height:500px) and (orientation:landscape){
+  .mobile-menu{
+    top:52px;
+    padding:16px 6%;
+    gap:14px;
+    max-height:calc(100vh - 52px);
+  }
+}
+.mobile-menu a{
+  font-size:1rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text2);text-decoration:none;
+  padding-bottom:20px;border-bottom:1px solid var(--border2);
+  transition:color 0.2s;
+}
+.mobile-menu a:hover{color:var(--gold);}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Background glows */
+#hero::before{
+  content:'';
+  position:absolute;
+  top:-20%;left:-10%;
+  width:700px;height:700px;
+  background:radial-gradient(circle,rgba(200,144,42,0.08) 0%,transparent 70%);
+  pointer-events:none;
+  animation:driftA 12s ease-in-out infinite alternate;
+}
+#hero::after{
+  content:'';
+  position:absolute;
+  bottom:-20%;right:30%;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(192,48,16,0.06) 0%,transparent 70%);
+  pointer-events:none;
+  animation:driftB 10s ease-in-out infinite alternate;
+}
+@keyframes driftA{to{transform:translate(40px,30px);}}
+@keyframes driftB{to{transform:translate(-30px,-40px);}}
+
+.hero-left{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:120px 6% 80px 8%;
+  position:relative;z-index:1;
+}
+
+.hero-eyebrow{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:32px;
+  opacity:0;animation:fadeUp 0.8s 2.2s ease forwards;
+}
+.hero-eyebrow-line{width:32px;height:1px;background:var(--gold);}
+.hero-eyebrow-text{
+  font-size:0.7rem;font-weight:600;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);
+}
+
+h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.5rem,6vw,6rem);
+  font-weight:300;
+  line-height:1.05;
+  letter-spacing:-1px;
+  color:var(--text);
+  margin-bottom:24px;
+  opacity:0;animation:fadeUp 0.9s 2.4s ease forwards;
+}
+h1 em{font-style:italic;color:var(--gold);font-weight:300;}
+h1 strong{font-weight:600;}
+
+.hero-desc{
+  font-size:0.95rem;
+  line-height:1.9;
+  color:var(--text2);
+  max-width:440px;
+  margin-bottom:44px;
+  font-weight:300;
+  opacity:0;animation:fadeUp 0.9s 2.6s ease forwards;
+}
+
+.hero-ctas{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  opacity:0;animation:fadeUp 0.9s 2.8s ease forwards;
+}
+
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);
+  font-size:0.76rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  padding:16px 36px;
+  text-decoration:none;display:inline-block;
+  position:relative;overflow:hidden;
+  transition:transform 0.3s,box-shadow 0.3s;
+  box-shadow:0 8px 32px rgba(200,144,42,0.25);
+}
+.btn-gold::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  opacity:0;transition:opacity 0.3s;
+}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(200,144,42,0.35);}
+.btn-gold:hover::before{opacity:1;}
+.btn-gold span{position:relative;z-index:1;}
+
+.btn-outline{
+  color:var(--text2);
+  font-size:0.76rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;
+  text-decoration:none;
+  display:flex;align-items:center;gap:8px;
+  transition:color 0.3s;
+}
+.btn-outline:hover{color:var(--gold);}
+.btn-outline-arrow{
+  width:36px;height:36px;
+  border:1px solid var(--border2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;
+  transition:border-color 0.3s,transform 0.3s;
+}
+.btn-outline:hover .btn-outline-arrow{border-color:var(--gold);transform:translateX(4px);}
+
+.hero-stats{
+  display:flex;gap:0;
+  margin-top:56px;padding-top:40px;
+  border-top:1px solid var(--border2);
+  opacity:0;animation:fadeUp 0.9s 3.0s ease forwards;
+}
+.h-stat{
+  flex:1;padding-right:32px;margin-right:32px;
+  border-right:1px solid var(--border2);
+}
+.h-stat:last-child{border:none;margin:0;padding:0;}
+.h-stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.4rem;font-weight:600;
+  color:var(--gold);line-height:1;
+  margin-bottom:4px;
+}
+.h-stat-label{font-size:0.7rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+
+/* HERO RIGHT */
+.hero-right{
+  position:relative;
+  overflow:hidden;
+}
+
+.hero-img-wrap{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+}
+
+.hero-img-wrap img{
+  width:100%;height:100%;
+  object-fit:cover;
+  transform:scale(1.05);
+  transition:transform 8s ease;
+  animation:heroImgIn 1.2s 2s ease forwards;
+  opacity:0;
+}
+@keyframes heroImgIn{
+  from{opacity:0;transform:scale(1.1);}
+  to{opacity:1;transform:scale(1.05);}
+}
+
+.hero-right-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to right,var(--bg) 0%,rgba(10,7,4,0.4) 40%,rgba(10,7,4,0.1) 100%);
+  z-index:1;
+}
+.hero-right-overlay2{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,var(--bg) 0%,transparent 40%);
+  z-index:1;
+}
+
+.hero-float-card{
+  position:absolute;
+  bottom:60px;right:40px;
+  z-index:2;
+  background:rgba(10,7,4,0.7);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  padding:20px 24px;
+  min-width:200px;
+  opacity:0;
+  animation:fadeUp 0.8s 3.2s ease forwards;
+}
+.hero-float-card-label{
+  font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:8px;
+}
+.hero-float-card-stars{
+  color:var(--gold2);letter-spacing:3px;font-size:1rem;margin-bottom:8px;
+}
+.hero-float-card-text{
+  font-size:0.82rem;color:var(--text2);line-height:1.5;font-style:italic;
+}
+
+/* ── MARQUEE ── */
+.marquee-wrap{
+  border-top:1px solid var(--border2);
+  border-bottom:1px solid var(--border2);
+  padding:16px 0;
+  overflow:hidden;
+  background:var(--bg2);
+}
+.marquee-track{
+  display:flex;gap:48px;
+  animation:marquee 24s linear infinite;
+  width:max-content;
+}
+.marquee-item{
+  display:flex;align-items:center;gap:16px;
+  font-size:0.7rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);white-space:nowrap;
+}
+.marquee-dot{color:var(--gold);font-size:0.5rem;}
+@keyframes marquee{to{transform:translateX(-50%);}}
+
+/* ── SECTION COMMONS ── */
+.section-eyebrow{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:16px;
+}
+.section-eyebrow-line{width:24px;height:1px;background:var(--gold);}
+.section-eyebrow-text{
+  font-size:0.68rem;font-weight:600;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);
+}
+
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.4rem,5vw,4rem);
+  font-weight:300;line-height:1.1;letter-spacing:-0.5px;
+  color:var(--text);margin-bottom:16px;
+}
+.section-title em{font-style:italic;color:var(--gold);font-weight:300;}
+
+.section-desc{
+  font-size:0.9rem;line-height:1.85;color:var(--text2);font-weight:300;
+}
+
+/* ── ABOUT ── */
+#about{
+  padding:120px 8%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:100px;align-items:center;
+  position:relative;overflow:hidden;
+}
+#about::before{
+  content:'';position:absolute;
+  right:-200px;top:50%;transform:translateY(-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(200,144,42,0.04),transparent 70%);
+  pointer-events:none;
+}
+
+.about-left .section-desc{max-width:480px;margin-bottom:40px;}
+
+.about-feature-list{display:flex;flex-direction:column;gap:0;}
+.about-feature{
+  display:flex;align-items:flex-start;gap:20px;
+  padding:24px 0;border-bottom:1px solid var(--border2);
+  transition:background 0.3s;
+}
+.about-feature:last-child{border-bottom:none;}
+.about-feature-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.85rem;font-weight:600;color:var(--gold);
+  min-width:24px;margin-top:2px;
+}
+.about-feature-title{
+  font-size:0.88rem;font-weight:600;letter-spacing:0.5px;
+  color:var(--text);margin-bottom:4px;
+}
+.about-feature-desc{font-size:0.82rem;color:var(--text2);line-height:1.7;font-weight:300;}
+
+.about-right{position:relative;}
+
+.about-img-main{
+  width:100%;aspect-ratio:3/4;
+  object-fit:cover;
+  display:block;
+}
+
+.about-img-accent{
+  position:absolute;
+  bottom:-24px;left:-24px;
+  width:55%;
+  aspect-ratio:1;
+  object-fit:cover;
+  border:4px solid var(--bg);
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+
+.about-gold-badge{
+  position:absolute;
+  top:32px;right:-16px;
+  background:var(--gold);
+  color:var(--bg);
+  padding:20px;
+  text-align:center;
+  min-width:100px;
+  box-shadow:0 8px 32px rgba(200,144,42,0.3);
+}
+.about-gold-badge-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:700;line-height:1;
+  display:block;margin-bottom:4px;
+}
+.about-gold-badge-text{
+  font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+}
+
+/* ── MENU ── */
+#menu{
+  padding:120px 8%;
+  background:var(--bg2);
+  border-top:1px solid var(--border2);
+  border-bottom:1px solid var(--border2);
+}
+
+.menu-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:56px;flex-wrap:wrap;gap:24px;
+}
+
+.menu-tabs{
+  display:flex;gap:0;
+  border:1px solid var(--border2);
+  overflow:hidden;
+}
+.menu-tab{
+  padding:10px 24px;
+  font-size:0.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);
+  cursor:none;
+  transition:all 0.3s;
+  background:transparent;
+  border:none;
+  border-right:1px solid var(--border2);
+}
+.menu-tab:last-child{border-right:none;}
+.menu-tab.active,.menu-tab:hover{
+  background:var(--gold);color:var(--bg);
+}
+
+.menu-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border2);
+  border:1px solid var(--border2);
+}
+
+.menu-item{
+  background:var(--bg2);
+  padding:0;
+  overflow:hidden;
+  transition:transform 0.4s ease;
+  position:relative;
+}
+.menu-item:hover{transform:scale(1.01);z-index:2;}
+
+.menu-item-img{
+  width:100%;aspect-ratio:4/3;
+  object-fit:cover;
+  display:block;
+  transition:transform 0.6s ease,filter 0.4s;
+  filter:brightness(0.85);
+}
+.menu-item:hover .menu-item-img{
+  transform:scale(1.06);
+  filter:brightness(1);
+}
+
+.menu-item-info{
+  padding:24px 22px;
+  background:var(--bg2);
+  position:relative;
+}
+
+.menu-item-info::before{
+  content:'';
+  position:absolute;top:0;left:22px;right:22px;
+  height:1px;background:var(--border2);
+}
+
+.menu-item-tag{
+  font-size:0.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:8px;
+}
+.menu-item-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.3rem;font-weight:600;
+  color:var(--text);margin-bottom:6px;letter-spacing:-0.2px;
+}
+.menu-item-desc{
+  font-size:0.78rem;color:var(--text2);line-height:1.65;
+  font-weight:300;margin-bottom:16px;
+}
+.menu-item-footer{
+  display:flex;justify-content:space-between;align-items:center;
+}
+.menu-item-price{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:600;color:var(--gold);
+}
+.menu-item-badge{
+  font-size:0.6rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:5px 12px;border:1px solid var(--border);color:var(--text3);
+}
+
+/* ── GALLERY ── */
+#gallery{
+  padding:120px 8%;
+  position:relative;overflow:hidden;
+}
+#gallery::before{
+  content:'';position:absolute;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  width:800px;height:400px;
+  background:radial-gradient(ellipse,rgba(200,144,42,0.04),transparent 70%);
+  pointer-events:none;
+}
+
+.gallery-header{text-align:center;margin-bottom:64px;}
+.gallery-header .section-eyebrow{justify-content:center;}
+
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-template-rows:repeat(2,220px);
+  gap:8px;
+}
+
+.gallery-cell{overflow:hidden;position:relative;}
+.gallery-cell img{
+  width:100%;height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform 0.7s ease,filter 0.4s;
+  filter:brightness(0.75) saturate(0.9);
+}
+.gallery-cell:hover img{transform:scale(1.08);filter:brightness(1) saturate(1.1);}
+.gallery-cell::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(10,7,4,0.5),transparent 50%);
+  pointer-events:none;
+}
+
+.gc-1{grid-column:1/5;grid-row:1/3;}
+.gc-2{grid-column:5/8;grid-row:1/2;}
+.gc-3{grid-column:8/13;grid-row:1/2;}
+.gc-4{grid-column:5/9;grid-row:2/3;}
+.gc-5{grid-column:9/13;grid-row:2/3;}
+
+/* ── STATS COUNTER ── */
+#stats{
+  padding:80px 8%;
+  background:var(--bg3);
+  border-top:1px solid var(--border2);
+  border-bottom:1px solid var(--border2);
+}
+
+.stats-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:0;
+}
+
+.stat-block{
+  padding:40px 32px;
+  border-right:1px solid var(--border2);
+  text-align:center;
+  position:relative;
+}
+.stat-block:last-child{border:none;}
+.stat-block::before{
+  content:'';
+  position:absolute;
+  bottom:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;
+  background:var(--gold);
+  transition:width 0.6s ease;
+}
+.stat-block:hover::before{width:60%;}
+
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3.5rem;font-weight:600;
+  color:var(--gold);line-height:1;
+  margin-bottom:8px;display:block;
+}
+.stat-suffix{font-size:1.8rem;}
+.stat-label{
+  font-size:0.7rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);
+}
+
+/* ── REVIEW SLIDER ── */
+#reviews{
+  padding:120px 8%;
+  position:relative;overflow:hidden;
+}
+#reviews::before{
+  content:'';position:absolute;
+  left:-100px;top:0;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(200,144,42,0.05),transparent 70%);
+  pointer-events:none;
+}
+
+.reviews-header{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin-bottom:64px;flex-wrap:wrap;gap:20px;
+}
+
+.slider-controls{display:flex;gap:12px;}
+.slider-btn{
+  width:44px;height:44px;
+  border:1px solid var(--border2);
+  background:transparent;
+  color:var(--text2);
+  font-size:1rem;
+  cursor:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s;
+}
+.slider-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+.slider-track{overflow:hidden;}
+.slider-inner{
+  display:flex;
+  transition:transform 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+.review-slide{
+  min-width:100%;
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:1px;
+  background:var(--border2);
+  border:1px solid var(--border2);
+}
+
+.review-card{
+  background:var(--bg2);
+  padding:40px 36px;
+  position:relative;
+  transition:background 0.3s;
+}
+.review-card:hover{background:var(--bg3);}
+
+.review-quote-mark{
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;
+  color:var(--gold);
+  opacity:0.15;
+  line-height:0.6;
+  margin-bottom:16px;
+  display:block;
+}
+.review-stars{color:var(--gold2);letter-spacing:2px;font-size:0.85rem;margin-bottom:20px;}
+.review-text{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.05rem;line-height:1.75;
+  color:var(--text2);font-weight:300;
+  margin-bottom:28px;
+}
+.review-author{
+  display:flex;align-items:center;gap:12px;
+  padding-top:20px;
+  border-top:1px solid var(--border2);
+}
+.review-avatar{
+  width:36px;height:36px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.9rem;font-weight:600;color:var(--bg);
+  flex-shrink:0;
+}
+.review-name{font-size:0.82rem;font-weight:600;color:var(--text);margin-bottom:2px;}
+.review-meta{font-size:0.7rem;color:var(--text3);letter-spacing:1px;}
+
+.slider-dots{
+  display:flex;gap:8px;justify-content:center;
+  margin-top:40px;
+}
+.slider-dot{
+  width:24px;height:2px;
+  background:var(--border2);
+  cursor:none;
+  transition:all 0.3s;
+}
+.slider-dot.active{width:48px;background:var(--gold);}
+
+/* ── FAQ ── */
+#faq{
+  padding:120px 8%;
+  background:var(--bg2);
+  border-top:1px solid var(--border2);
+}
+
+.faq-wrap{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;align-items:start;
+}
+
+.faq-list{display:flex;flex-direction:column;gap:0;}
+.faq-item{border-bottom:1px solid var(--border2);}
+.faq-q{
+  width:100%;background:none;border:none;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:24px 0;
+  cursor:none;text-align:left;
+  font-family:'Inter',sans-serif;
+  font-size:0.92rem;font-weight:500;
+  color:var(--text);
+  transition:color 0.3s;
+}
+.faq-q:hover{color:var(--gold);}
+.faq-icon{
+  width:24px;height:24px;
+  border:1px solid var(--border2);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:0.8rem;color:var(--text3);
+  transition:all 0.3s;
+}
+.faq-item.open .faq-icon{
+  border-color:var(--gold);
+  color:var(--gold);
+  transform:rotate(45deg);
+}
+.faq-a{
+  font-size:0.85rem;line-height:1.8;color:var(--text2);font-weight:300;
+  padding:0 0 0 0;
+  max-height:0;overflow:hidden;
+  transition:max-height 0.4s ease,padding 0.3s;
+}
+.faq-item.open .faq-a{
+  max-height:200px;
+  padding:0 0 24px 0;
+}
+
+/* ── MAP & CONTACT ── */
+#contact{
+  padding:120px 8%;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;align-items:start;
+}
+
+.contact-info{display:flex;flex-direction:column;gap:32px;}
+
+.contact-block{
+  display:flex;gap:20px;
+  padding:28px;
+  border:1px solid var(--border2);
+  background:var(--surface);
+  backdrop-filter:blur(10px);
+  transition:all 0.3s;
+  text-decoration:none;
+}
+.contact-block:hover{
+  border-color:var(--border);
+  background:var(--surface2);
+  transform:translateX(4px);
+}
+
+.contact-block-icon{
+  width:44px;height:44px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:1.1rem;
+}
+.contact-block-label{
+  font-size:0.65rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:4px;
+}
+.contact-block-value{
+  font-size:0.95rem;color:var(--text);font-weight:400;line-height:1.5;
+}
+
+.social-row{
+  display:flex;gap:12px;
+}
+.social-btn{
+  flex:1;
+  padding:14px;
+  border:1px solid var(--border2);
+  background:transparent;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:0.72rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--text3);
+  text-decoration:none;
+  transition:all 0.3s;
+  cursor:none;
+}
+.social-btn:hover{border-color:var(--gold);color:var(--gold);}
+.social-icon{font-size:1rem;}
+
+.map-wrap{
+  position:relative;
+  border:1px solid var(--border2);
+  overflow:hidden;
+}
+.map-wrap iframe{
+  width:100%;height:460px;border:none;
+  filter:grayscale(1) invert(1) contrast(0.85) brightness(0.6) sepia(0.2);
+  display:block;
+}
+.map-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(10,7,4,0.85);
+  backdrop-filter:blur(10px);
+  padding:16px 20px;
+  font-size:0.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold);
+  text-align:center;
+}
+
+.contact-wolt-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  margin-top:48px;
+  padding:16px 32px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);
+  font-size:0.74rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:transform 0.3s,box-shadow 0.3s;
+  box-shadow:0 8px 32px rgba(200,144,42,0.3);
+  cursor:none;
+  width:100%;
+  justify-content:center;
+}
+.contact-wolt-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  opacity:0;transition:opacity 0.3s;
+}
+.contact-wolt-btn:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(200,144,42,0.45);}
+.contact-wolt-btn:hover::before{opacity:1;}
+.contact-wolt-icon,.contact-wolt-arrow,.contact-wolt-btn span{position:relative;z-index:1;}
+.contact-wolt-icon{font-size:1.1rem;}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--bg);
+  border-top:1px solid var(--border2);
+  padding:80px 8% 40px;
+}
+
+.footer-top{
+  display:grid;
+  grid-template-columns:1.5fr 1fr 1fr 1fr;
+  gap:60px;
+  padding-bottom:60px;
+  border-bottom:1px solid var(--border2);
+  margin-bottom:40px;
+}
+
+.footer-brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;font-weight:300;letter-spacing:2px;
+  color:var(--text);text-decoration:none;display:block;
+  margin-bottom:16px;
+}
+.footer-brand span{color:var(--gold);}
+.footer-tagline{
+  font-size:0.82rem;line-height:1.7;color:var(--text3);font-weight:300;
+  font-style:italic;margin-bottom:24px;
+}
+
+.footer-col h4{
+  font-size:0.65rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:20px;
+}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:10px;}
+.footer-links a{
+  font-size:0.85rem;color:var(--text2);text-decoration:none;
+  transition:color 0.2s;font-weight:300;
+}
+.footer-links a:hover{color:var(--gold);}
+
+.footer-hours{display:flex;flex-direction:column;gap:8px;}
+.footer-hour-row{
+  display:flex;justify-content:space-between;
+  font-size:0.82rem;font-weight:300;
+  padding-bottom:8px;border-bottom:1px solid var(--border2);
+}
+.footer-hour-row .day{color:var(--text2);}
+.footer-hour-row .time{color:var(--text3);}
+.footer-hour-row .closed{color:var(--text3);font-style:italic;}
+
+.footer-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:16px;
+}
+.footer-copy{font-size:0.75rem;color:var(--text3);font-weight:300;}
+.footer-bottom-links{display:flex;gap:24px;}
+.footer-bottom-links a{font-size:0.72rem;color:var(--text3);text-decoration:none;transition:color 0.2s;}
+.footer-bottom-links a:hover{color:var(--gold);}
+
+.hero-wolt-btn{
+  display:inline-flex;align-items:center;gap:10px;
+  margin-top:16px;
+  padding:14px 28px;
+  background:rgba(0,157,224,0.1);
+  border:1px solid rgba(0,191,255,0.3);
+  color:#47c8f5;
+  font-size:0.72rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  text-decoration:none;
+  transition:background 0.3s,border-color 0.3s,transform 0.3s;
+  cursor:none;
+  width:fit-content;
+}
+.hero-wolt-btn:hover{
+  background:rgba(0,157,224,0.18);
+  border-color:rgba(0,191,255,0.6);
+  transform:translateX(4px);
+}
+.hero-wolt-icon{font-size:1rem;}
+.hero-wolt-arrow{font-size:0.85rem;transition:transform 0.3s;}
+.hero-wolt-btn:hover .hero-wolt-arrow{transform:translateX(4px);}
+
+@media(max-width:768px){
+  .hero-wolt-btn{width:100%;justify-content:center;}
+}
+
+/* ── GOOGLE REVIEWS BADGE ── */
+.google-reviews-badge{
+  display:inline-flex;align-items:center;gap:14px;
+  margin-top:20px;
+  padding:14px 20px;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,0.03);
+  backdrop-filter:blur(10px);
+}
+.grb-logo{
+  width:36px;height:36px;
+  background:#fff;
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  padding:6px;
+}
+.grb-stars{
+  color:var(--gold2);letter-spacing:2px;font-size:0.9rem;
+  margin-bottom:3px;
+}
+.grb-rating{
+  color:var(--gold);font-weight:700;font-size:0.95rem;
+}
+.grb-count{
+  font-size:0.72rem;color:var(--text3);letter-spacing:0.5px;
+}
+.grb-count strong{color:var(--text2);font-weight:500;}
+
+/* ── WOLT SECTION ── */
+#wolt{
+  padding:100px 8%;
+  background:var(--bg3);
+  border-top:1px solid var(--border2);
+  border-bottom:1px solid var(--border2);
+  position:relative;
+  overflow:hidden;
+}
+#wolt::before{
+  content:'';
+  position:absolute;
+  right:-100px;top:50%;transform:translateY(-50%);
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(200,144,42,0.06),transparent 70%);
+  pointer-events:none;
+}
+#wolt::after{
+  content:'';
+  position:absolute;
+  left:-80px;bottom:-80px;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(0,191,255,0.04),transparent 70%);
+  pointer-events:none;
+}
+
+.wolt-inner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:80px;
+  align-items:center;
+  position:relative;z-index:1;
+}
+
+.wolt-logo-row{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:28px;
+}
+
+.wolt-icon{
+  width:56px;height:56px;
+  background:linear-gradient(135deg,#009de0,#00bfff);
+  border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;
+  flex-shrink:0;
+  box-shadow:0 8px 24px rgba(0,157,224,0.25);
+  position:relative;
+  overflow:hidden;
+}
+.wolt-icon::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);
+}
+.wolt-icon svg{position:relative;z-index:1;}
+
+.wolt-label{
+  font-size:0.65rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+  color:var(--text3);
+}
+
+.wolt-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.2rem,4vw,3.4rem);
+  font-weight:300;
+  line-height:1.1;
+  letter-spacing:-0.5px;
+  color:var(--text);
+  margin-bottom:24px;
+}
+.wolt-title em{font-style:italic;color:var(--gold);font-weight:300;}
+
+.wolt-desc{
+  font-size:0.92rem;
+  line-height:1.9;
+  color:var(--text2);
+  font-weight:300;
+  margin-bottom:40px;
+  max-width:460px;
+}
+.wolt-desc strong{color:var(--text);font-weight:500;}
+
+.wolt-cta{
+  display:inline-flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:var(--bg);
+  font-size:0.76rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  padding:18px 40px;
+  text-decoration:none;
+  position:relative;overflow:hidden;
+  transition:transform 0.3s,box-shadow 0.3s;
+  box-shadow:0 8px 32px rgba(200,144,42,0.3);
+  cursor:none;
+}
+.wolt-cta::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--gold2),var(--gold3));
+  opacity:0;transition:opacity 0.3s;
+}
+.wolt-cta:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(200,144,42,0.4);}
+.wolt-cta:hover::before{opacity:1;}
+.wolt-cta span{position:relative;z-index:1;}
+.wolt-cta-arrow{position:relative;z-index:1;font-size:1rem;}
+
+.wolt-feature-list{
+  display:flex;flex-direction:column;gap:0;
+}
+.wolt-feature{
+  display:flex;align-items:flex-start;gap:20px;
+  padding:28px 0;
+  border-bottom:1px solid var(--border2);
+}
+.wolt-feature:first-child{border-top:1px solid var(--border2);}
+.wolt-feature-icon{
+  width:44px;height:44px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  font-size:1.2rem;
+}
+.wolt-feature-title{
+  font-size:0.88rem;font-weight:600;letter-spacing:0.5px;
+  color:var(--text);margin-bottom:4px;
+}
+.wolt-feature-desc{
+  font-size:0.8rem;color:var(--text2);line-height:1.7;font-weight:300;
+}
+
+.wolt-badge-row{
+  display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;
+}
+.wolt-badge{
+  padding:8px 16px;
+  border:1px solid var(--border);
+  font-size:0.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);
+  background:var(--surface);
+}
+.wolt-badge.wolt-highlight{
+  border-color:rgba(0,157,224,0.3);
+  color:#47c8f5;
+  background:rgba(0,157,224,0.06);
+}
+
+@media(max-width:1024px){
+  .wolt-inner{grid-template-columns:1fr;gap:56px;}
+  .wolt-desc{max-width:100%;}
+}
+@media(max-width:768px){
+  #wolt{padding:80px 6%;}
+  .wolt-title{font-size:2.2rem;}
+}
+@media(max-width:480px){
+  .wolt-cta{width:100%;justify-content:center;}
+  .google-reviews-badge{flex-direction:column;align-items:flex-start;gap:10px;}
+}
+
+/* ── DODACI TAB ── */
+.menu-tab-panel{padding:0;}
+
+.dodaci-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--border2);
+  border:1px solid var(--border2);
+}
+.dodaci-col{
+  background:var(--bg2);
+  padding:40px 40px;
+}
+.dodaci-title{
+  font-size:0.68rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:28px;
+  display:flex;align-items:center;gap:12px;
+}
+.dodaci-title::before{content:'';width:20px;height:1px;background:var(--gold);}
+.dodaci-item{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--border2);
+  transition:background 0.2s;
+}
+.dodaci-item:last-child{border-bottom:none;}
+.di-name{font-size:0.9rem;color:var(--text2);font-weight:300;}
+.di-price{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--gold);}
+.dodaci-visual{
+  background:var(--bg2);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:flex-end;
+}
+.dodaci-img{
+  width:100%;height:100%;object-fit:cover;
+  display:block;
+  filter:brightness(0.5) saturate(0.8);
+  position:absolute;inset:0;
+}
+.dodaci-note{
+  position:relative;z-index:1;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.1rem;line-height:1.7;
+  color:var(--text2);
+  padding:36px;
+  background:linear-gradient(to top,rgba(10,7,4,0.9),transparent);
+}
+
+/* ── NAPICI TAB ── */
+.napici-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border2);
+  border:1px solid var(--border2);
+}
+.napici-card{
+  background:var(--bg2);
+  overflow:hidden;
+  transition:transform 0.4s;
+  position:relative;
+}
+.napici-card:hover{transform:scale(1.01);z-index:2;}
+.napici-img{
+  width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  transition:transform 0.6s,filter 0.4s;
+  filter:brightness(0.75) saturate(0.8);
+}
+.napici-card:hover .napici-img{transform:scale(1.06);filter:brightness(0.95) saturate(1);}
+.napici-info{padding:22px 22px 26px;}
+
+@media(max-width:900px){
+  .dodaci-grid{grid-template-columns:1fr;}
+  .dodaci-visual{min-height:260px;}
+  .napici-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:560px){
+  .napici-grid{grid-template-columns:1fr;}
+}
+
+/* ── MENU TAB JS ── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.rd1{transition-delay:0.1s;}.rd2{transition-delay:0.2s;}
+.rd3{transition-delay:0.3s;}.rd4{transition-delay:0.4s;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  #hero{grid-template-columns:1fr;}
+  .hero-right{min-height:60vw;display:block;}
+  #about{grid-template-columns:1fr;gap:60px;}
+  .menu-grid{grid-template-columns:repeat(2,1fr);}
+  .gallery-grid{grid-template-rows:repeat(2,160px);}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .stats-grid .stat-block:nth-child(2){border-right:none;}
+  .stats-grid .stat-block:nth-child(3){border-top:1px solid var(--border2);}
+  #contact{grid-template-columns:1fr;gap:48px;}
+  .footer-top{grid-template-columns:1fr 1fr;gap:40px;}
+  .faq-wrap{grid-template-columns:1fr;gap:48px;}
+  .review-slide{grid-template-columns:1fr;}
+}
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+  nav .nav-btn{display:none;}
+  .menu-grid{grid-template-columns:1fr;}
+  .gallery-grid{
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:auto;
+  }
+  .gc-1,.gc-2,.gc-3,.gc-4,.gc-5{
+    grid-column:auto;grid-row:auto;
+  }
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .footer-top{grid-template-columns:1fr;gap:32px;}
+  #about .about-img-accent{display:none;}
+  .hero-float-card{display:none;}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr;}
+  .stats-grid .stat-block{border-right:none;border-bottom:1px solid var(--border2);}
+  .social-row{flex-direction:column;}
+  .hero-stats{flex-direction:column;gap:16px;}
+  .h-stat{border:none;padding:0;}
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- FLOATING WOLT CTA -->
+<a href="https://wolt.com/sr/srb/jagodina/restaurant/mk-burger?srsltid=AfmBOoqVU_n91LbFoThzGFmM2XjnIUdyawZe1Tz9ocPa6pQ3WqUykqBh" target="_blank" class="wolt-float" id="woltFloat">
+  <span class="wolt-float-icon">🛵</span>
+  <span class="wolt-float-text">Order on Wolt</span>
+  <span class="wolt-float-pulse"></span>
+</a>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo">MK<span>Burger</span></div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">MK<span>Burger</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" data-section="about">O nama</a></li>
+    <li><a href="#menu" data-section="menu">Meni</a></li>
+    <li><a href="#gallery" data-section="gallery">Galerija</a></li>
+    <li><a href="#reviews" data-section="reviews">Utisci</a></li>
+    <li><a href="#contact" data-section="contact">Kontakt</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="https://wolt.com/sr/srb/jagodina/restaurant/mk-burger?srsltid=AfmBOoqVU_n91LbFoThzGFmM2XjnIUdyawZe1Tz9ocPa6pQ3WqUykqBh" target="_blank" class="nav-btn nav-wolt-btn"><span>🛵 Order on Wolt</span></a>
+    <a href="tel:0658606360" class="nav-btn"><span>📞 Pozovi</span></a>
+  </div>
+  <button class="hamburger" onclick="toggleMobile()" aria-label="Otvori meni" aria-expanded="false" aria-controls="mobileMenu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">O nama</a>
+  <a href="#menu" onclick="closeMobile()">Meni</a>
+  <a href="#gallery" onclick="closeMobile()">Galerija</a>
+  <a href="#reviews" onclick="closeMobile()">Utisci</a>
+  <a href="#contact" onclick="closeMobile()">Kontakt</a>
+  <a href="tel:0658606360" style="color:var(--gold)">📞 065 860 6360</a>
+  <a href="https://wolt.com/sr/srb/jagodina/restaurant/mk-burger?srsltid=AfmBOoqVU_n91LbFoThzGFmM2XjnIUdyawZe1Tz9ocPa6pQ3WqUykqBh" target="_blank" style="color:var(--gold2);background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--bg);text-align:center;padding:14px;font-weight:700;letter-spacing:2px;" onclick="closeMobile()">🛵 Order on Wolt</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">Jagodina · Est. 2025</span>
+    </div>
+    <h1>Gde svaki<br>zalogaj<br>postaje <em>uspomena.</em></h1>
+    <p class="hero-desc">Burgeri od svežih sastojaka, pažljivo pripremljeni za svakoga ko ceni pravi ukus. Dobrodošli u MK Burger.</p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-gold"><span>Pogledaj meni</span></a>
+      <a href="#contact" class="btn-outline">
+        <span>Pronađi nas</span>
+        <div class="btn-outline-arrow">→</div>
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="h-stat">
+        <div class="h-stat-num">5.0</div>
+        <div class="h-stat-label">Prosečna ocena</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-wrap">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1200&q=80&auto=format" alt="Premium burger" />
+    </div>
+    <div class="hero-right-overlay"></div>
+    <div class="hero-right-overlay2"></div>
+    <div class="hero-float-card">
+      <div class="hero-float-card-label">Najnovija recenzija</div>
+      <div class="hero-float-card-stars">★★★★★</div>
+      <div class="hero-float-card-text">"Svaki put nadmašuju očekivanja."</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot">●</span> Sveži sastojci</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> 500–1.000 RSD / osoba</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Ocena 5/5</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Jagodina, Srbija</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Pon–Sub: 9:00–00:00</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Sveži sastojci</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> 500–1.000 RSD / osoba</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Ocena 5/5</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Jagodina, Srbija</span>
+    <span class="marquee-item"><span class="marquee-dot">●</span> Pon–Sub: 9:00–00:00</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-left">
+    <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Ko smo mi</span></div>
+    <h2 class="section-title reveal rd1">Savršenstvo koje<br>ne treba <em>menjati.</em></h2>
+    <p class="section-desc reveal rd2">U MK Burgeru verujemo da svaki obrok treba biti iskustvo. Od prvog zalogaja do poslednjeg, posvećeni smo ukusu, kvalitetu i gostoprimstvu koje ostaje u sećanju.</p>
+    <div class="about-feature-list reveal rd3">
+      <div class="about-feature">
+        <span class="about-feature-num">01</span>
+        <div>
+          <div class="about-feature-title">Sveži, lokalni sastojci</div>
+          <div class="about-feature-desc">Svaki burger se pravi od pažljivo biranih sastojaka — bez kompromisa u svežini i kvalitetu.</div>
+        </div>
+      </div>
+      <div class="about-feature">
+        <span class="about-feature-num">02</span>
+        <div>
+          <div class="about-feature-title">Ljubazno osoblje</div>
+          <div class="about-feature-desc">Naš tim je posvećen tome da se svaki gost oseća dobrodošlo i zadovoljno.</div>
+        </div>
+      </div>
+      <div class="about-feature">
+        <span class="about-feature-num">03</span>
+        <div>
+          <div class="about-feature-title">Brza usluga, vrhunski ukus</div>
+          <div class="about-feature-desc">Bez čekanja — ali bez žrtvovanja kvaliteta koji nas izdvaja od ostalih.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="about-right reveal rd2">
+    <div class="about-gold-badge">
+      <span class="about-gold-badge-num">5★</span>
+      <span class="about-gold-badge-text">Ocena</span>
+    </div>
+    <img class="about-img-main"
+      src="https://images.unsplash.com/photo-1550317138-10000687a72b?w=800&q=80&auto=format"
+      alt="MK Burger preparation" />
+    <img class="about-img-accent"
+      src="https://images.unsplash.com/photo-1586816001966-79b736744398?w=600&q=80&auto=format"
+      alt="Burger close up" />
+  </div>
+</section>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header">
+    <div>
+      <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Naš meni</span></div>
+      <h2 class="section-title reveal rd1">Izaberi <em>savršen</em> obrok</h2>
+    </div>
+    <div class="menu-tabs reveal rd2">
+      <button class="menu-tab active" onclick="switchTab('burgeri',this)">Burgeri</button>
+      <button class="menu-tab" onclick="switchTab('dodaci',this)">Dodaci</button>
+      <button class="menu-tab" onclick="switchTab('napici',this)">Napici</button>
+    </div>
+  </div>
+
+  <!-- BURGERI TAB -->
+  <div id="tab-burgeri" class="menu-grid reveal rd1">
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=700&q=80&auto=format" alt="Classic Beef" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Klasik</div>
+        <div class="menu-item-name">Classic Beef</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, kiseli krastavčići, senf, ajsberg salata, kečap</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 660 RSD</span><span class="menu-item-badge">Popularno</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1551782450-17144efb9c50?w=700&q=80&auto=format" alt="Classic Bite" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Klasik</div>
+        <div class="menu-item-name">Classic Bite</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, ajsberg salata, burger sos, kiseli krastavčići, crveni luk</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 720 RSD</span><span class="menu-item-badge">Vrednost</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1639020715088-e7afebe6cb25?w=700&q=80&auto=format" alt="Classic Crunch" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Bestseler</div>
+        <div class="menu-item-name">Classic Crunch</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, burger sos, hrskava pančeta, ajsberg salata, kiseli krastavčići, hrskavi luk</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 690 RSD</span><span class="menu-item-badge">Preporučujemo</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1607013251379-e6eecfffe234?w=700&q=80&auto=format" alt="Jam Master" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Specijalitet</div>
+        <div class="menu-item-name">Jam Master</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, burger sos, ajsberg salata, džem od crvenog luka, paradajz</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 790 RSD</span><span class="menu-item-badge">Premium</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1688246780164-00c01647e78c?w=700&q=80&auto=format" alt="Milburger" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Novo</div>
+        <div class="menu-item-name">Milburger</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, mocarela štapići, beli sos, hrskavi luk, ajsberg salata</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 760 RSD</span><span class="menu-item-badge">Vrednost</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=700&q=80&auto=format" alt="MK Burger" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Naš potpis</div>
+        <div class="menu-item-name">MK Burger</div>
+        <div class="menu-item-desc">juneće meso, gorgonzola sir, karamelizovani luk, majonez sa medom, hrskava pančeta, rukola</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 740 RSD</span><span class="menu-item-badge">Preporučujemo</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1678110707289-ab14382a1625?w=700&q=80&auto=format" alt="Eggsplosion" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Specijalitet</div>
+        <div class="menu-item-name">Eggsplosion</div>
+        <div class="menu-item-desc">juneće meso, dva jaja na oko, čedar sir, hrskava pančeta, beli sos, ajsberg salata</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 740 RSD</span><span class="menu-item-badge">Premium</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=700&q=80&auto=format" alt="Hot and Smoky" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Ljuto</div>
+        <div class="menu-item-name">Hot and Smoky</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, halapenjo papričice, jaje na oko, ljuti sos, hrskava pančeta, crveni luk</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 740 RSD</span><span class="menu-item-badge">🌶 Ljuto</span></div>
+      </div>
+    </div>
+
+    <div class="menu-item">
+      <img class="menu-item-img" src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=700&q=80&auto=format" alt="Upside Down" />
+      <div class="menu-item-info">
+        <div class="menu-item-tag">Novo</div>
+        <div class="menu-item-name">Upside Down</div>
+        <div class="menu-item-desc">juneće meso, čedar sir, burger sos, mocarela, kačkavalj, kiseli krastavčići, majonez, hrskavi luk</div>
+        <div class="menu-item-footer"><span class="menu-item-price">od 710 RSD</span><span class="menu-item-badge">Popularno</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DODACI TAB -->
+  <div id="tab-dodaci" class="menu-tab-panel" style="display:none;">
+    <div class="dodaci-grid reveal rd1">
+      <div class="dodaci-col">
+        <div class="dodaci-title">Dodaci za burger</div>
+        <div class="dodaci-item"><span class="di-name">Jaje</span><span class="di-price">40 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Karamelizovan luk</span><span class="di-price">80 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Rukola</span><span class="di-price">70 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Halapenjo papričice</span><span class="di-price">70 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Čedar sir</span><span class="di-price">120 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Gorgonzola</span><span class="di-price">140 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Kačkavalj</span><span class="di-price">100 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Kajmak</span><span class="di-price">120 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Slanina</span><span class="di-price">100 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Ajsberg salata</span><span class="di-price">100 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Ajvar</span><span class="di-price">120 din</span></div>
+        <div class="dodaci-item"><span class="di-name">Mocarela</span><span class="di-price">120 din</span></div>
+      </div>
+      <div class="dodaci-visual">
+        <img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=700&q=80&auto=format" alt="Dodaci" class="dodaci-img" />
+        <div class="dodaci-note">Svaki dodatak se priprema sveže i dodaje po vašoj željii. Kombinujte slobodno!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAPICI TAB -->
+  <div id="tab-napici" class="menu-tab-panel" style="display:none;">
+    <div class="napici-grid reveal rd1">
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1618183479302-1e0aa382c36b?w=500&q=80&auto=format" alt="Heineken" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Pivo</div>
+          <div class="menu-item-name">Heineken</div>
+          <div class="menu-item-desc">0.33l limenka — osveži se pravim ukusom</div>
+          <div class="menu-item-footer"><span class="menu-item-price">190 din</span></div>
+        </div>
+      </div>
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500&q=80&auto=format" alt="Coca-Cola" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Gazirano</div>
+          <div class="menu-item-name">Coca-Cola Zero</div>
+          <div class="menu-item-desc">0.33l limenka — klasičan ukus bez šećera</div>
+          <div class="menu-item-footer"><span class="menu-item-price">150 din</span></div>
+        </div>
+      </div>
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1624517452488-04869289c4ca?w=500&q=80&auto=format" alt="Fanta" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Gazirano</div>
+          <div class="menu-item-name">Fanta</div>
+          <div class="menu-item-desc">0.33l limenka — osvežavajući narandžasti ukus</div>
+          <div class="menu-item-footer"><span class="menu-item-price">150 din</span></div>
+        </div>
+      </div>
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=500&q=80&auto=format" alt="Fuze Tea" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Čaj</div>
+          <div class="menu-item-name">Fuze Tea Breskva</div>
+          <div class="menu-item-desc">0.5l — voćni ledeni čaj za osveženje</div>
+          <div class="menu-item-footer"><span class="menu-item-price">150 din</span></div>
+        </div>
+      </div>
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=500&q=80&auto=format" alt="Rosa" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Voda</div>
+          <div class="menu-item-name">Rosa / Rosa Gazirana</div>
+          <div class="menu-item-desc">0.5l — prirodna izvorska ili gazirana voda</div>
+          <div class="menu-item-footer"><span class="menu-item-price">110 din</span></div>
+        </div>
+      </div>
+      <div class="napici-card">
+        <img src="https://images.unsplash.com/photo-1613478223719-2ab802602423?w=500&q=80&auto=format" alt="Next Joy" class="napici-img" />
+        <div class="napici-info">
+          <div class="menu-item-tag">Sok</div>
+          <div class="menu-item-name">Next Joy Orange</div>
+          <div class="menu-item-desc">0.5l — voćni napitak bogat vitaminom C</div>
+          <div class="menu-item-footer"><span class="menu-item-price">150 din</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header">
+    <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Galerija</span></div>
+    <h2 class="section-title reveal rd1">Jedi <em>očima</em> prvo.</h2>
+  </div>
+  <div class="gallery-grid reveal rd2">
+    <div class="gallery-cell gc-1">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80&auto=format" alt="Burger" />
+    </div>
+    <div class="gallery-cell gc-2">
+      <img src="https://images.unsplash.com/photo-1551782450-17144efb9c50?w=700&q=80&auto=format" alt="Burger detail" />
+    </div>
+    <div class="gallery-cell gc-3">
+      <img src="https://images.unsplash.com/photo-1550317138-10000687a72b?w=900&q=80&auto=format" alt="Chef" />
+    </div>
+    <div class="gallery-cell gc-4">
+      <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=700&q=80&auto=format" alt="Upside Down burger" />
+    </div>
+    <div class="gallery-cell gc-5">
+      <img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=700&q=80&auto=format" alt="Burger stack" />
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats">
+  <div class="stats-grid">
+    <div class="stat-block reveal">
+      <span class="stat-num"><span class="counter" data-target="109">0</span></span>
+      <div class="stat-label">Google recenzija</div>
+    </div>
+    <div class="stat-block reveal rd1">
+      <span class="stat-num">5.0<span class="stat-suffix">★</span></span>
+      <div class="stat-label">Prosečna ocena</div>
+    </div>
+    <div class="stat-block reveal rd2">
+      <span class="stat-num"><span class="counter" data-target="4">0</span>+</span>
+      <div class="stat-label">Godine iskustva</div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div class="reviews-header">
+    <div>
+      <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Utisci gostiju</span></div>
+      <h2 class="section-title reveal rd1">Šta kažu<br><em>naši gosti</em></h2>
+      <div class="google-reviews-badge reveal rd2">
+        <div class="grb-logo">
+          <svg width="20" height="20" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.36-8.16 2.36-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        </div>
+        <div class="grb-info">
+          <div class="grb-stars">★★★★★ <span class="grb-rating">5.0</span></div>
+          <div class="grb-count">Zasnovano na <strong>109 Google recenzija</strong></div>
+        </div>
+      </div>
+    </div>
+    <div class="slider-controls reveal rd2">
+      <button class="slider-btn" onclick="slideReviews(-1)">←</button>
+      <button class="slider-btn" onclick="slideReviews(1)">→</button>
+    </div>
+  </div>
+  <div class="slider-track reveal rd1">
+    <div class="slider-inner" id="sliderInner">
+      <!-- Slide 1 -->
+      <div class="review-slide">
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Ako zelite burger vrhunskog ukusa, toplo preporucujem MK Burger. Uz odlicnu hranu, tu su i veoma prijatni i ljubazni radnici, koji zaista doprinose kvalitetu usluge. Sa devojkom sam isao vise puta, a i narucivali smo preko Volta i svaki put su nadmasili ocekivanja. Ovakvo savrstenstvo ne treba menjati, topli pozdrav i sve preporuke!"</p>
+          <div class="review-author">
+            <div class="review-avatar">M</div>
+            <div>
+              <div class="review-name">Milos Jankovic</div>
+              <div class="review-meta">Google · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The best burger I've ever had in my life! The staff were amazing — super friendly and welcoming. I really hope I can visit this place again. If I could, I'd give it 10 stars!"</p>
+          <div class="review-author">
+            <div class="review-avatar">E</div>
+            <div>
+              <div class="review-name">Emilija Pavlevska</div>
+              <div class="review-meta">Google · Local Guide · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Best burgers I've ever had. And we came in last night just before closing, but the girl who worked there and her colleague were more than welcoming — they even stayed a couple minutes longer to make me an amazing, most delicious sandwich."</p>
+          <div class="review-author">
+            <div class="review-avatar">D</div>
+            <div>
+              <div class="review-name">Decca PAS</div>
+              <div class="review-meta">Google · Local Guide · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Slide 2 -->
+      <div class="review-slide">
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"The burger was really delicious. Plus point for the gloves! We really like this place."</p>
+          <div class="review-author">
+            <div class="review-avatar">A</div>
+            <div>
+              <div class="review-name">Alexa Kovács</div>
+              <div class="review-meta">Google · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Moj dečko i ja smo probali Classic Beef burger i malo je reći da smo se oduševili! 😁 Burger je bio savršen! Sve pohvale! 🍔🫶"</p>
+          <div class="review-author">
+            <div class="review-avatar">M</div>
+            <div>
+              <div class="review-name">Marina Dijamatovic</div>
+              <div class="review-meta">Google · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+        <div class="review-card">
+          <span class="review-quote-mark">"</span>
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">"Najbolji Burger u gradu!!! Best burgers in town.... Cozy atmosphere!"</p>
+          <div class="review-author">
+            <div class="review-avatar">V</div>
+            <div>
+              <div class="review-name">Vladimir Nikolic</div>
+              <div class="review-meta">Google · Hrana 5/5 · Usluga 5/5 · Ambijent 5/5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slider-dots" id="sliderDots">
+    <div class="slider-dot active" onclick="goToSlide(0)"></div>
+    <div class="slider-dot" onclick="goToSlide(1)"></div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-wrap">
+    <div>
+      <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Česta pitanja</span></div>
+      <h2 class="section-title reveal rd1">Sve što<br>želite da <em>znate.</em></h2>
+      <p class="section-desc reveal rd2" style="margin-top:16px;">Ovde smo da odgovorimo na svako vaše pitanje — ili nas jednostavno pozovite.</p>
+    </div>
+    <div class="faq-list reveal rd1">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Da li dostavljate putem aplikacija?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">Da! Dostupni smo na platformi Volt. Naručite iz udobnosti doma i obrok stiže topao i svež, baš kao da ste kod nas.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Koje su vaše radno vreme?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">Otvoreni smo od ponedeljka do subote, od 9:00 do 00:00. Nedeljom smo zatvoreni.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Koliko je prosečna cena po osobi?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">Prosečan obrok iznosi između 500 i 1.000 RSD po osobi, u zavisnosti od izbora. Smatramo da je to odlična vrednost za kvalitet koji nudimo.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Mogu li rezervisati sto?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">Pozovite nas na 065 860 6360 i naš tim će se pobrinuti da budete smešteni. Bez čekanja — naš je cilj.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          Da li imate opcije bez glutena?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-a">Za detalje o alergenima i posebnim dijetnim zahtevima, molimo vas da nas kontaktirate direktno. Trudimo se da izađemo u susret svakom gostu.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT & MAP -->
+<section id="contact">
+  <div class="contact-info">
+    <div>
+      <div class="section-eyebrow reveal"><div class="section-eyebrow-line"></div><span class="section-eyebrow-text">Kontakt</span></div>
+      <h2 class="section-title reveal rd1">Pronađite <em>nas</em></h2>
+    </div>
+    <a href="tel:0658606360" class="contact-block reveal rd1">
+      <div class="contact-block-icon">📞</div>
+      <div>
+        <div class="contact-block-label">Telefon</div>
+        <div class="contact-block-value">065 860 6360</div>
+      </div>
+    </a>
+    <div class="contact-block reveal rd2" style="cursor:default;">
+      <div class="contact-block-icon">📍</div>
+      <div>
+        <div class="contact-block-label">Adresa</div>
+        <div class="contact-block-value">Kneginje Milice 96, Jagodina 35000</div>
+      </div>
+    </div>
+    <div class="contact-block reveal rd3" style="cursor:default;">
+      <div class="contact-block-icon">🕐</div>
+      <div>
+        <div class="contact-block-label">Radno vreme</div>
+        <div class="contact-block-value">Pon–Sub: 9:00 – 00:00<br><span style="color:var(--text3);font-size:0.85rem;">Nedelja: Zatvoreno</span></div>
+      </div>
+    </div>
+    <div class="social-row reveal rd4">
+      <a href="https://www.instagram.com/mk_burger24?igsh=bWxvOHNnbWNmMjhy" target="_blank" class="social-btn"><span class="social-icon">📸</span><span>Instagram</span></a>
+      <a href="https://www.facebook.com/share/1FvMQiec7U/" target="_blank" class="social-btn"><span class="social-icon">👤</span><span>Facebook</span></a>
+    </div>
+  </div>
+  <div class="map-wrap reveal rd2">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2939.52!2d21.2611!3d43.9776!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47565e5e5a5a5a5b%3A0x1!2sKneginje+Milice+96%2C+Jagodina!5e0!3m2!1ssr!2srs!4v1"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+    <div class="map-label">📍 Kneginje Milice 96, Jagodina 35000</div>
+  </div>
+</section>
+
+<!-- WOLT DELIVERY -->
+<section id="wolt">
+  <div class="wolt-inner">
+    <div class="wolt-left">
+      <div class="wolt-logo-row reveal">
+        <div class="wolt-icon">
+          <svg width="28" height="28" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="24" fill="none"/>
+            <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle"
+              font-family="'Montserrat',sans-serif" font-weight="900" font-size="26"
+              fill="white">W</text>
+          </svg>
+        </div>
+        <div>
+          <div class="wolt-label">Dostava</div>
+          <div style="font-size:1.1rem;font-weight:700;letter-spacing:3px;color:#47c8f5;text-transform:uppercase;">Wolt</div>
+        </div>
+      </div>
+
+      <div class="section-eyebrow reveal rd1">
+        <div class="section-eyebrow-line"></div>
+        <span class="section-eyebrow-text">Brza dostava</span>
+      </div>
+
+      <h2 class="wolt-title reveal rd1">Brza <em>Wolt</em><br>dostava</h2>
+
+      <p class="wolt-desc reveal rd2">
+        Naručite omiljene burgere brzo i lako putem platforme Wolt. Dostava za <strong>15–20 minuta</strong> direktno na vašu adresu. Dostupno i sa <strong>Wolt+</strong> za bržu i pristupačniju dostavu.
+      </p>
+
+      <a href="https://wolt.com/sr/srb/jagodina/restaurant/mk-burger?srsltid=AfmBOoqVU_n91LbFoThzGFmM2XjnIUdyawZe1Tz9ocPa6pQ3WqUykqBh" target="_blank" class="wolt-cta reveal rd3">
+        <span>Order on Wolt</span>
+        <span class="wolt-cta-arrow">→</span>
+      </a>
+
+      <div class="wolt-badge-row reveal rd4">
+        <div class="wolt-badge">15–20 min</div>
+        <div class="wolt-badge wolt-highlight">Wolt+</div>
+        <div class="wolt-badge">Jagodina</div>
+      </div>
+    </div>
+
+    <div class="wolt-right reveal rd2">
+      <div class="wolt-feature-list">
+        <div class="wolt-feature">
+          <div class="wolt-feature-icon">⚡</div>
+          <div>
+            <div class="wolt-feature-title">Munjevita dostava</div>
+            <div class="wolt-feature-desc">Vaš burger stiže topao i svež — direktno od naše kuhinje do vaših vrata za samo 15–20 minuta.</div>
+          </div>
+        </div>
+        <div class="wolt-feature">
+          <div class="wolt-feature-icon">📍</div>
+          <div>
+            <div class="wolt-feature-title">Praćenje u realnom vremenu</div>
+            <div class="wolt-feature-desc">Pratite svoju narudžbinu u svakom trenutku direktno u Wolt aplikaciji — od pripreme do vaše adrese.</div>
+          </div>
+        </div>
+        <div class="wolt-feature">
+          <div class="wolt-feature-icon">💎</div>
+          <div>
+            <div class="wolt-feature-title">Wolt+ pretplata</div>
+            <div class="wolt-feature-desc">Sa Wolt+ planom uživajte u besplatnoj dostavi i ekskluzivnim popustima — brže i jeftinije do MK Burgera.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <a href="#hero" class="footer-brand">MK<span>Burger</span></a>
+      <p class="footer-tagline">"Savršenstvo koje ne treba menjati."<br>— naši gosti</p>
+      <div class="social-row" style="margin-top:0;">
+        <a href="https://www.instagram.com/mk_burger24?igsh=bWxvOHNnbWNmMjhy" target="_blank" class="social-btn" style="flex:0;padding:12px 16px;">📸</a>
+        <a href="https://www.facebook.com/share/1FvMQiec7U/" target="_blank" class="social-btn" style="flex:0;padding:12px 16px;">👤</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Navigacija</h4>
+      <ul class="footer-links">
+        <li><a href="#about">O nama</a></li>
+        <li><a href="#menu">Meni</a></li>
+        <li><a href="#gallery">Galerija</a></li>
+        <li><a href="#reviews">Utisci</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Kontakt</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Radno vreme</h4>
+      <div class="footer-hours">
+        <div class="footer-hour-row"><span class="day">Ponedeljak</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Utorak</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Sreda</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Četvrtak</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Petak</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Subota</span><span class="time">9:00 – 00:00</span></div>
+        <div class="footer-hour-row"><span class="day">Nedelja</span><span class="closed">Zatvoreno</span></div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Kontakt</h4>
+      <ul class="footer-links">
+        <li><a href="tel:0658606360">065 860 6360</a></li>
+        <li><a href="#">Kneginje Milice 96</a></li>
+        <li><a href="#">Jagodina 35000</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 MK Burger Jagodina. Sva prava zadržana.</span>
+    <div class="footer-bottom-links">
+      <a href="#">Politika privatnosti</a>
+      <a href="#">Uslovi korišćenja</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── LOADER ── */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('done');
+  },2200);
+});
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cursor');
+const curR=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+/* ── NAV SCROLL ── */
+const nav=document.getElementById('navbar');
+const sections=document.querySelectorAll('section[id]');
+const navLinks=document.querySelectorAll('.nav-links a[data-section]');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>40);
+  let cur2='';
+  sections.forEach(s=>{
+    if(window.scrollY>=s.offsetTop-120)cur2=s.id;
+  });
+  navLinks.forEach(a=>{
+    a.classList.toggle('active',a.dataset.section===cur2);
+  });
+});
+
+/* ── MOBILE MENU ── */
+(function(){
+  const menu   = document.getElementById('mobileMenu');
+  const burger = document.querySelector('.hamburger');
+  let isOpen   = false;
+
+  function openMenu(){
+    isOpen = true;
+    menu.classList.add('open');
+    burger.classList.add('is-open');
+    burger.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden'; // lock background scroll
+  }
+
+  function closeMenu(){
+    isOpen = false;
+    menu.classList.remove('open');
+    burger.classList.remove('is-open');
+    burger.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+  }
+
+  function toggleMobile(){
+    isOpen ? closeMenu() : openMenu();
+  }
+
+  // Expose for inline onclick on links (closeMobile)
+  window.closeMobile  = closeMenu;
+  window.toggleMobile = toggleMobile;
+
+  // Close when any nav link is tapped
+  menu.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click', closeMenu);
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', e=>{
+    if(e.key === 'Escape' && isOpen) closeMenu();
+  });
+
+  // Close when tapping outside the menu (on the page content below)
+  document.addEventListener('touchstart', e=>{
+    if(isOpen && !menu.contains(e.target) && !burger.contains(e.target)){
+      closeMenu();
+    }
+  }, {passive:true});
+})();
+
+/* ── SCROLL REVEAL ── */
+const revEls=document.querySelectorAll('.reveal');
+const revObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revObs.unobserve(e.target);}});
+},{threshold:0.08});
+revEls.forEach(el=>revObs.observe(el));
+
+/* ── COUNTER ANIMATION ── */
+function animCount(el,target,dur=1800){
+  let start=null;
+  const step=ts=>{
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    el.textContent=Math.floor(p*target);
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target;
+  };
+  requestAnimationFrame(step);
+}
+const countObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      const target=parseInt(e.target.dataset.target);
+      animCount(e.target,target);
+      countObs.unobserve(e.target);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.counter').forEach(el=>countObs.observe(el));
+
+/* ── SLIDER ── */
+let slide=0;const totalSlides=2;
+function slideReviews(dir){
+  slide=(slide+dir+totalSlides)%totalSlides;
+  goToSlide(slide);
+}
+function goToSlide(i){
+  slide=i;
+  document.getElementById('sliderInner').style.transform=`translateX(-${slide*100}%)`;
+  document.querySelectorAll('.slider-dot').forEach((d,idx)=>d.classList.toggle('active',idx===slide));
+}
+
+/* ── FAQ ACCORDION ── */
+function toggleFaq(btn){
+  const item=btn.parentElement;
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+
+/* ── MENU TABS ── */
+document.querySelectorAll('.menu-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+  });
+});
+
+function switchTab(name, btn){
+  // tabs
+  document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  // panels
+  document.getElementById('tab-burgeri').style.display = name==='burgeri' ? 'grid' : 'none';
+  document.querySelectorAll('.menu-tab-panel').forEach(p=>p.style.display='none');
+  if(name !== 'burgeri'){
+    const panel = document.getElementById('tab-'+name);
+    if(panel){ panel.style.display='block'; }
+  }
+}
+
+/* ── FLOATING WOLT BUTTON ── */
+const woltFloat=document.getElementById('woltFloat');
+window.addEventListener('scroll',()=>{
+  woltFloat.classList.toggle('visible',window.scrollY>400);
+});
+
+/* ── PARALLAX HERO ── */
+window.addEventListener('scroll',()=>{
+  const heroImg=document.querySelector('.hero-img-wrap img');
+  if(heroImg){
+    heroImg.style.transform=`scale(1.05) translateY(${window.scrollY*0.15}px)`;
+  }
+});
+</script>
+</body>
+</html>
